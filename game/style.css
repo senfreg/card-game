@@ -350,3 +350,93 @@ button:disabled { cursor: default; opacity: .55; }
   .side-col { width: 100%; }
   .title-sign h1 { font-size: 56px; }
 }
+
+/* --- English revision: title banner, badges, portraits, bigger cards --- */
+body { font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif; }
+.showdown-banner {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  background: linear-gradient(90deg, #e5484d, #ff8a3c 55%, #ffd94d);
+  border: 3px solid #fff3c4; border-radius: 16px; padding: 8px 16px; margin-bottom: 10px;
+  box-shadow: 0 0 34px #ff8a3c88;
+}
+.banner-title { font-size: 30px; font-weight: 900; letter-spacing: 2px; color: #fff;
+  text-shadow: 0 2px 0 #7a2b12, 0 0 22px #fff8; }
+.banner-badge { background: #2c1408; color: #ffd94d; font-weight: 900; font-size: 14px;
+  border-radius: 999px; padding: 5px 14px; letter-spacing: 1px; }
+.banner-badge.hot { background: #fff; color: #c22; box-shadow: 0 0 18px #fff; }
+.banner-night { margin-left: auto; color: #fff; font-weight: 800; font-size: 13.5px;
+  text-shadow: 0 1px 4px #0009; max-width: 380px; text-align: right; }
+.portrait { width: 54px; height: 54px; flex: none; filter: drop-shadow(0 3px 6px #000a); }
+.versus-portrait { width: 46px; height: 46px; }
+.stall-portrait { width: 62px; height: 62px; margin-top: 2px; }
+.stall-name { font-size: 16.5px; text-align: center; line-height: 1.15; }
+.title-sign h1 { font-size: 68px; letter-spacing: 7px; margin-left: 7px; }
+.card { width: 152px; height: 198px; }
+.card .art { width: 122px; height: 80px; }
+.card-name { font-size: 14.5px; white-space: normal; line-height: 1.12; }
+.hand-row { min-height: 198px; }
+.battle-screen { padding-top: 8px; }
+.alley-side { min-height: 56px; }
+.banner { font-size: 19px; padding: 9px 24px; }
+.dex-name { font-size: 10.5px; overflow: hidden; max-width: 100%; text-overflow: ellipsis; }
+.result-card h2 { font-size: 42px; letter-spacing: 3px; }
+
+/* fit battle into 720px with banner */
+.showdown-banner { padding: 6px 14px; margin-bottom: 8px; flex-wrap: nowrap; }
+.banner-title { font-size: 25px; white-space: nowrap; }
+.banner-night { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.battle-head { padding: 6px 14px; }
+.versus { font-size: 17px; }
+.versus-portrait { width: 40px; height: 40px; }
+.meta-pill { padding: 4px 11px; font-size: 12.5px; }
+.rival-hand-row { padding: 6px 6px 5px; min-height: 48px; }
+.card-back { width: 30px; height: 40px; }
+.banner { font-size: 17px; padding: 7px 20px; white-space: nowrap; }
+.alley header { padding: 6px 10px; }
+.alley-title { font-size: 18px; white-space: nowrap; }
+.alley-rule { max-width: 74px; font-size: 11px; }
+.intent-tag, .tea-meter { font-size: 11px; padding: 3px 8px; }
+.alley-side { padding: 5px 10px; min-height: 50px; }
+.clash { height: 26px; }
+.battle-bottom { margin-top: 10px; }
+.card { width: 146px; height: 186px; }
+.card .art { width: 112px; height: 70px; }
+.hand-row { min-height: 186px; }
+.end-turn { padding: 10px; }
+.log-line { font-size: 12.5px; padding: 2px 0; }
+.banner-badge { white-space: nowrap; font-size: 12.5px; padding: 4px 11px; }
+.banner-title { font-size: 23px; }
+.battle-head { flex-wrap: nowrap; }
+.versus { font-size: 15px; gap: 9px; white-space: nowrap; }
+.versus-portrait { width: 34px; height: 34px; }
+.battle-meta { flex-wrap: nowrap; gap: 5px; }
+.meta-pill { font-size: 11.5px; padding: 3px 9px; white-space: nowrap; }
+.battle-head .small-btn { padding: 4px 10px; font-size: 12px; }
+.alley header { padding: 5px 10px; }
+.alley-title { font-size: 16.5px; }
+.alley-side { min-height: 46px; padding: 4px 10px; }
+.side-tag { margin-bottom: 4px; font-size: 11px; }
+.mini { padding: 3px 8px 3px 4px; font-size: 12.5px; }
+.mini b { min-width: 23px; height: 23px; font-size: 14px; }
+.rival-hand-row { min-height: 44px; }
+.battle-screen { padding-top: 6px; }
+.showdown-banner { margin-bottom: 7px; padding: 5px 14px; }
+.versus-portrait { width: 38px; height: 38px; }
+.clash { height: 24px; }
+.battle-bottom { margin-top: 8px; }
+.card { width: 142px; height: 176px; }
+.card .art { width: 108px; height: 64px; }
+.hand-row { min-height: 176px; }
+.card-alley { font-size: 10.5px; white-space: nowrap; }
+.card-value { font-size: 21px; }
+.alley-tea .alley-rule { display: none; }
+.tea-meter { font-size: 10.5px; }
+.dex-grid { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+.dex-card { min-width: 0; }
+.dex-top span { overflow: hidden; text-overflow: ellipsis; font-size: 10px; }
+.report-alley { min-width: 196px; white-space: nowrap; font-size: 20px; }
+.report-score { white-space: nowrap; }
+.report-verdict { white-space: nowrap; }
+.report-cards { white-space: nowrap; }
+.card-note { font-size: 10.5px; }
+.card-name { font-size: 14px; }
