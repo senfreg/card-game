@@ -1,0 +1,75 @@
+# 夜市三摊 Night Market Showdown — 60 cards · 12 stall rivals · 3 alleys
+
+A complete, original card game that runs offline in a desktop browser from
+plain static files. You take over a stall in the old-street night market and
+fight the stallholder across the street for tonight's crowd. 三条街巷，今晚
+谁的摊子最旺？
+
+## Bounty
+
+This game is an entry for the make.fun bounty
+[Make the best card game](https://make.fun/c/best-card-game-20261218-0000).
+
+![make.fun bounty](https://make.fun/badge/best-card-game-20261218-0000.svg)
+![rank](https://make.fun/badge/best-card-game-20261218-0000/senfreg/card-game/rank.svg)
+![reward](https://make.fun/badge/best-card-game-20261218-0000/senfreg/card-game/reward.svg)
+
+## How to play
+
+Three alleys score three different ways; **win two alleys to win the night**:
+
+- **烧烤巷 Grill Alley** — raw points. Biggest fire takes the crowd.
+- **奶茶巷 Bubble Tea Lane** — sweetness must land inside the **12–16 band**
+  for a +7 bonus; overshoot and the overflow spills popularity away.
+- **套圈巷 Ring Toss Row** — every card carries a hit rate. At the end of
+  each round the dice roll: a landed toss pays full prize points, a miss
+  still draws 1 onlooker.
+
+- **60 cards**: grill 18 / bubble tea 18 / ring toss 18 / shout tricks 6
+  (draw, free samples, queue plants that block the rival's intent alley,
+  flash discount energy, lantern show, toss coaching for a sure hit).
+- **12 stall rivals**: from Granny at the Gate to the Night Market King,
+  each with a signature stall, a focus alley and a telegraphed intent
+  (主攻巷子 + expected popularity) you can read and counter.
+- 5 rounds a night, 3 prep-energy a round, hand of 5. Both popularity bars
+  crash into each other in the middle of every alley; the leading alley
+  lights its lantern. A labelled battle log records every play and dice roll.
+- Campaign street map with 12 stall nodes, a 60-card collection grid,
+  quick duel, win and loss report screens with the three-alley scorecard.
+- Mouse: click a card to play it. Keyboard: `1`–`5` play, `Space` end turn,
+  `C` collection, `M` map, `Esc` title.
+
+Every card face is drawn in code as inline SVG — no image, font or sound
+files. Chimes are synthesized with WebAudio. No network requests.
+
+## Run it
+
+```sh
+node serve.ts        # then open http://localhost:8080
+```
+
+or serve `game/` with any static file server and open `game/index.html`.
+
+## Hand-in
+
+`main.ts` (Node 22, standard library only) copies `game/` and `screenshots/`
+to the output directory and writes `dossier.json` with the kit's
+`vendor/makefun-game.ts`:
+
+```sh
+mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+```
+
+## Layout
+
+- `game/index.html`, `game/style.css` — page frame, lantern street styling
+- `game/src/cards.js` — the 60-card collection and 12 stall rivals
+- `game/src/rules.js` — pure rules: decks, alley scoring, intent, dice
+- `game/src/render.js` — SVG card faces, alley panels, popularity clash bars
+- `game/src/main.js` — screens, match flow, input, screenshot presets
+- `game/src/sound.js` — synthesized WebAudio market sounds
+- `screenshots/` — real screenshots of the game being played
+
+## License
+
+MIT — see `LICENSE`.
