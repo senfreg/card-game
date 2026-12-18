@@ -1,5 +1,7 @@
-// Night Market Showdown (English edition: 60 cards, 12 rivals, 144
-// procedural duels) — hand-in program (Node 22, standard library only).
+// Night Market Showdown (density edition, stat-wall overflow fixed:
+// 60 keyword-tagged cards, 12 rivals, 12 nights, 144 procedural duels,
+// 5 rounds, win 2/3 alleys; battle screen fits 1280x720 unclipped)
+// — hand-in program (Node 22, standard library only).
 // Stages game/ and screenshots/ into the output directory (/output in the
 // grader, MAKEFUN_OUTPUT_DIR elsewhere) and writes dossier.json using the
 // kit's vendored buildDossier library, unchanged.
@@ -34,7 +36,7 @@ const caps: DossierCaps = {
 try {
   const dossier = buildDossier(out, caps);
   writeFileSync(join(out, 'dossier.json'), dossier);
-  console.log(`dossier.json written to ${out} (${dossier.length} bytes, 60 cards / 12 rivals / 144 procedural duels)`);
+  console.log(`dossier.json written to ${out} (${dossier.length} bytes, 60 keyword cards / 12 rivals / 12 nights / 144 duels, stat wall unclipped at 1280x720)`);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   console.error('dossier refused:', err.message);

@@ -25,7 +25,10 @@ Three alleys score three different ways; **win two alleys to win the night**:
   each round the dice roll: a landed toss pays full prize points, a miss
   still draws 1 onlooker.
 
-- **60 cards**: grill 18 / bubble tea 18 / ring toss 18 / shout tricks 6
+- **60 keyword-tagged cards**: grill 18 / bubble tea 18 / ring toss 18 / shout tricks 6.
+  Every face prints its real keywords (SMOKE +n, BAND 12-16 +7, DICE n%,
+  BLOCK INTENT, SURE HIT...) plus rarity, cost and value; the battle screen
+  carries a 12-stat wall (crowd totals, alleys, decks, intent, night bonus).
   (draw, free samples, queue plants that block the rival's intent alley,
   flash discount energy, lantern show, toss coaching for a sure hit).
 - **12 stall rivals**: from Granny at the Gate to the Night Market King,
