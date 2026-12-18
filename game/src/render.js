@@ -1,6 +1,6 @@
 // render.js — card faces with hand-drawn SVG art, alley panels, popularity
 // clash bars and the lantern-lit street backdrop. Pure string builders.
-import { ALLEYS } from './cards.js';
+import { ALLEYS, keywords, rarity } from './cards.js';
 
 export const alleyOf = (id) => ALLEYS.find((a) => a.id === id) || { zh: 'SHOUT', en: 'SHOUT TRICKS', color: '#7ee8c7', deep: '#14532d' };
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -56,7 +56,8 @@ export function handCard(card, { selected = false, playable = true, index = 0 } 
       <span class="card-value">${bigValue(card)}</span></span>
     ${cardArt(card)}
     <span class="card-name">${esc(card.en)}</span>
-    <span class="card-en">${card.alley === 'ring' ? `HIT RATE ${card.hit}%` : esc(card.en)}</span>
+    <span class="kw-row">${keywords(card).map((k) => `<span class="kw">${k}</span>`).join('')}</span>
+    <span class="card-stats"><b>${rarity(card)}</b><span>COST ${card.cost}</span><span>${card.alley === 'ring' ? `HIT ${card.hit}%` : `VAL ${card.value}`}</span></span>
     <span class="card-note">${esc(card.note)}</span>
     <span class="card-key">${index + 1}</span>
   </button>`;
@@ -72,7 +73,7 @@ export function miniCard(played, side) {
     : '';
   return `<span class="mini alley-${card.alley} side-${side}" style="--alley:${a.color};--deep:${a.deep}"
       title="${esc(card.en)} ${card.value}">
-    <b>${card.value}</b><i>${esc(card.en)}</i>${badge}</span>`;
+    <b>${card.value}</b><i>${esc(card.en)}</i><span class="mini-kw">${keywords(card)[0]}</span>${badge}</span>`;
 }
 
 export function cardBack(label = 'Rival hand') {

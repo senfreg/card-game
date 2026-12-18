@@ -73,6 +73,40 @@ export const CARDS = [
 
 export const cardById = (id) => CARDS.find((c) => c.id === id);
 
+// Keyword tags printed on every card face. Each tag names a real rule:
+// grill scores raw points, tea pays +7 inside the 12-16 sweetness band,
+// ring rolls dice against its hit rate, shout cards fire their effect.
+export function keywords(card) {
+  if (card.alley === 'grill') {
+    const tags = [`SMOKE +${card.value}`];
+    tags.push(card.value >= 11 ? 'HEAVY' : card.cost === 1 ? 'FAST' : 'CHARCOAL');
+    if (card.cost === 3) tags.push('SIGNATURE');
+    return tags;
+  }
+  if (card.alley === 'tea') {
+    const tags = [`SWEET ${card.value}`, 'BAND 12-16 +7'];
+    if (card.value >= 6) tags.push('SUGAR RUSH');
+    return tags;
+  }
+  if (card.alley === 'ring') {
+    const tags = [`DICE ${card.hit}%`, `PRIZE ${card.value}`];
+    tags.push(card.hit >= 70 ? 'STEADY' : card.value >= 11 ? 'JACKPOT' : 'GAMBLE');
+    return tags;
+  }
+  return {
+    draw: ['DRAW 2', 'TEMPO'], samples: ['BUFF +2 x3', 'CROWD'],
+    block: ['BLOCK INTENT', 'DENY'], energy: ['ENERGY +2', 'FREE'],
+    lantern: ['BUFF +5', 'LEAD ALLEY'], surehit: ['SURE HIT', 'DICE 100%'],
+  }[card.effect] || ['SHOUT'];
+}
+
+export function rarity(card) {
+  if (card.cost >= 3) return 'LEGENDARY';
+  if (card.cost === 2 && card.value >= 8) return 'EPIC';
+  if (card.cost === 2 || card.value >= 7) return 'RARE';
+  return 'COMMON';
+}
+
 // 12 stall rivals, alley-mouth vendor to Night Market King.
 export const RIVALS = [
   { zh: 'Granny at the Gate', en: 'Granny at the Gate', stall: 'Tea-Egg Stand', focus: 'tea', power: 1, line: 'Get past Granny first.' },

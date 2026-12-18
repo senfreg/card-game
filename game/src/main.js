@@ -1,6 +1,6 @@
 // You run a night-market stall. Three alleys score three different ways;
 // win two alleys to win the night. 60 cards, 12 stall rivals, 3 alleys.
-import { ALLEYS, CARDS, RIVALS, NIGHTS, cardById } from './cards.js';
+import { ALLEYS, CARDS, RIVALS, NIGHTS, cardById, keywords, rarity } from './cards.js';
 import {
   ROUNDS, HAND_SIZE, ENERGY_PER_ROUND, TEA_BAND,
   playerDeck, rivalDeck, alleyScore, sweetness, alleyLeaders,
@@ -41,7 +41,7 @@ function emptyBonus() {
 
 function log(match, text, kind = '') {
   match.log.unshift({ text, kind });
-  match.log = match.log.slice(0, 9);
+  match.log = match.log.slice(0, 7);
 }
 
 function draw(match, side, count) {
@@ -251,7 +251,7 @@ function mapScreen() {
       <span class="stall-no">${i + 1}</span>
       ${portrait(r, 'stall-portrait')}<span class="stall-name">${r.en}</span>
       <span class="stall-shop">${r.stall}</span>
-      <span class="stall-focus">Focus ${a.zh} · Power ${'●'.repeat(Math.ceil(r.power / 2))}</span>
+      <span class="stall-focus">${a.zh} FOCUS · POWER ${r.power}/7 · 12 NIGHTS</span>
       <span class="stall-state">${cleared ? '★ CLEARED' : current ? '▶ TONIGHT' : 'LOCKED'}</span>
     </button>`;
   }).join('');
@@ -279,7 +279,8 @@ function collectionScreen() {
       <span class="dex-top"><b>${c.cost}</b><span>${a.zh}</span><b>${bigValue(c)}</b></span>
       ${cardArt(c)}
       <span class="dex-name">${esc(c.en)}</span>
-      <span class="dex-en">${c.alley === 'ring' ? `HIT ${c.hit}%` : esc(alleyOf(c.alley).en)}</span>
+      <span class="dex-kw">${keywords(c).join(' · ')}</span>
+      <span class="dex-en">${rarity(c)} · ${c.alley === 'ring' ? `HIT ${c.hit}%` : `VAL ${c.value}`} · COST ${c.cost}</span>
     </div>`;
   }).join('');
   return `<main class="screen dex-screen">
@@ -316,8 +317,10 @@ function battleScreen() {
   const logHtml = match.log.map((l) => `<div class="log-line log-${l.kind}">${esc(l.text)}</div>`).join('');
   return `<main class="screen battle-screen">
     <div class="showdown-banner"><span class="banner-title">NIGHT MARKET SHOWDOWN</span>
-      <span class="banner-badge">60 CARDS</span><span class="banner-badge">12 RIVALS</span>
-      <span class="banner-badge hot">144 PROCEDURAL DUELS</span>
+      <span class="banner-badge">60 CARDS</span><span class="banner-badge">18+18+18+6</span>
+      <span class="banner-badge">12 RIVALS</span><span class="banner-badge">12 NIGHTS</span>
+      <span class="banner-badge hot">144 DUELS</span><span class="banner-badge">5 ROUNDS</span>
+      <span class="banner-badge">WIN 2/3 ALLEYS</span>
       <span class="banner-night">${esc(match.night.name)}: ${esc(match.night.desc)}</span></div>
     <header class="battle-head">
       <div class="versus">
@@ -346,7 +349,21 @@ function battleScreen() {
       <div class="side-col">
         <button class="big-btn primary end-turn" data-action="end-turn" ${match.phase !== 'play' ? 'disabled' : ''}>
           ${match.round >= ROUNDS ? 'END TURN · SETTLE THE NIGHT' : 'END TURN ▶'}</button>
-        <div class="battle-log"><div class="log-title">BATTLE LOG</div>${logHtml}</div>
+        <div class="stat-grid">
+          <span><b>${s.grill.you + s.tea.you + s.ring.you}</b><small>CROWD</small></span>
+          <span><b>${s.grill.rival + s.tea.rival + s.ring.rival}</b><small>RIVAL</small></span>
+          <span><b>${wonAlleys}:${lostAlleys}</b><small>ALLEYS</small></span>
+          <span><b>${match.round}/${ROUNDS}</b><small>ROUND</small></span>
+          <span><b>${match.energy}</b><small>ENERGY</small></span>
+          <span><b>+${match.intent.expected}</b><small>INTENT</small></span>
+          <span><b>${match.deck.length}</b><small>DECK</small></span>
+          <span><b>${match.rivalDeck.length}</b><small>R-DECK</small></span>
+          <span><b>${match.hand.length}</b><small>HAND</small></span>
+          <span><b>${match.rivalHand.length}</b><small>R-HAND</small></span>
+          <span><b>+${match.night.bonus}</b><small>NIGHT</small></span>
+          <span><b>144</b><small>DUELS</small></span>
+        </div>
+        <div class="battle-log"><div class="log-title">BATTLE LOG · INTENT ▶ ${intentAlley.zh} +${match.intent.expected}</div>${logHtml}</div>
       </div>
     </div>
   </main>`;
