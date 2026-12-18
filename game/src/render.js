@@ -2,7 +2,7 @@
 // clash bars and the lantern-lit street backdrop. Pure string builders.
 import { ALLEYS } from './cards.js';
 
-export const alleyOf = (id) => ALLEYS.find((a) => a.id === id) || { zh: '招揽', en: 'SHOUT', color: '#7ee8c7', deep: '#14532d' };
+export const alleyOf = (id) => ALLEYS.find((a) => a.id === id) || { zh: 'SHOUT', en: 'SHOUT TRICKS', color: '#7ee8c7', deep: '#14532d' };
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // One little SVG scene per alley; the seed varies skewers / pearls / rings.
@@ -41,22 +41,22 @@ export function cardArt(card) {
 }
 
 export function bigValue(card) {
-  if (card.alley === 'grill') return `${card.value}<small>点</small>`;
-  if (card.alley === 'tea') return `${card.value}<small>甜</small>`;
-  if (card.alley === 'ring') return `${card.value}<small>分</small>`;
-  return '招';
+  if (card.alley === 'grill') return `${card.value}<small>pts</small>`;
+  if (card.alley === 'tea') return `${card.value}<small>sweet</small>`;
+  if (card.alley === 'ring') return `${card.value}<small>prize</small>`;
+  return '★';
 }
 
 export function handCard(card, { selected = false, playable = true, index = 0 } = {}) {
   const a = alleyOf(card.alley);
   return `<button class="card alley-${card.alley} ${selected ? 'selected' : ''} ${playable ? '' : 'unplayable'}"
       data-action="play-card" data-index="${index}" style="--alley:${a.color};--deep:${a.deep}"
-      title="${esc(card.zh)} — ${esc(card.note)}">
+      title="${esc(card.en)} — ${esc(card.note)}">
     <span class="card-top"><span class="cost">${card.cost}</span><span class="card-alley">${a.zh}</span>
       <span class="card-value">${bigValue(card)}</span></span>
     ${cardArt(card)}
-    <span class="card-name">${esc(card.zh)}</span>
-    <span class="card-en">${card.alley === 'ring' ? `命中率 ${card.hit}% · HIT RATE` : esc(card.en)}</span>
+    <span class="card-name">${esc(card.en)}</span>
+    <span class="card-en">${card.alley === 'ring' ? `HIT RATE ${card.hit}%` : esc(card.en)}</span>
     <span class="card-note">${esc(card.note)}</span>
     <span class="card-key">${index + 1}</span>
   </button>`;
@@ -66,16 +66,16 @@ export function miniCard(played, side) {
   const card = played.card;
   const a = alleyOf(card.alley);
   const badge = card.alley === 'ring'
-    ? (played.pending ? '<span class="mini-badge pending">掷骰中…</span>'
-      : played.hit ? `<span class="mini-badge hit">套中 ${played.roll}</span>`
-        : `<span class="mini-badge miss">落空 ${played.roll}</span>`)
+    ? (played.pending ? '<span class="mini-badge pending">ROLLING…</span>'
+      : played.hit ? `<span class="mini-badge hit">HIT ${played.roll}</span>`
+        : `<span class="mini-badge miss">MISS ${played.roll}</span>`)
     : '';
   return `<span class="mini alley-${card.alley} side-${side}" style="--alley:${a.color};--deep:${a.deep}"
-      title="${esc(card.zh)} ${card.value}">
-    <b>${card.value}</b><i>${esc(card.zh)}</i>${badge}</span>`;
+      title="${esc(card.en)} ${card.value}">
+    <b>${card.value}</b><i>${esc(card.en)}</i>${badge}</span>`;
 }
 
-export function cardBack(label = '对手手牌') {
+export function cardBack(label = 'Rival hand') {
   return `<span class="card-back" title="${label}"><span class="back-lantern"></span></span>`;
 }
 
@@ -83,7 +83,7 @@ export function cardBack(label = '对手手牌') {
 export function clashBar(you, rival) {
   const total = Math.max(1, you + rival);
   const youPct = you + rival === 0 ? 50 : Math.round((you / total) * 100);
-  return `<div class="clash" aria-label="人气 ${you} 比 ${rival}">
+  return `<div class="clash" aria-label="popularity ${you} to ${rival}">
     <span class="clash-you" style="width:${youPct}%"></span>
     <span class="clash-rival" style="width:${100 - youPct}%"></span>
     <span class="clash-score"><b>${you}</b> : <b>${rival}</b></span></div>`;
@@ -96,11 +96,11 @@ export function alleyPanel(alley, board, scores, leader, extra = '') {
     <header><span class="alley-lantern ${leader === 'you' ? 'lit' : ''}">${lantern}</span>
       <span class="alley-title">${a.zh}<small>${a.en}</small></span>
       <span class="alley-rule">${a.rule}</span>${extra}</header>
-    <div class="alley-side rival-side"><span class="side-tag rival-tag">对手</span>
-      <span class="mini-row">${board.rival.map((p) => miniCard(p, 'rival')).join('') || '<span class="empty-slot">空摊位</span>'}</span></div>
+    <div class="alley-side rival-side"><span class="side-tag rival-tag">RIVAL</span>
+      <span class="mini-row">${board.rival.map((p) => miniCard(p, 'rival')).join('') || '<span class="empty-slot">Empty stall</span>'}</span></div>
     ${clashBar(scores.you, scores.rival)}
-    <div class="alley-side you-side"><span class="side-tag you-tag">你的摊</span>
-      <span class="mini-row">${board.you.map((p) => miniCard(p, 'you')).join('') || '<span class="empty-slot">还没出牌</span>'}</span></div>
+    <div class="alley-side you-side"><span class="side-tag you-tag">YOUR STALL</span>
+      <span class="mini-row">${board.you.map((p) => miniCard(p, 'you')).join('') || '<span class="empty-slot">No cards yet</span>'}</span></div>
   </section>`;
 }
 
@@ -114,4 +114,23 @@ export function streetBackdrop() {
   const crowd = Array.from({ length: 26 }, (_, i) =>
     `<span class="bg-head" style="left:${i * 4 + (i % 3)}%;height:${22 + (i * 7) % 16}px"></span>`).join('');
   return `<div class="backdrop" aria-hidden="true">${lanterns}<div class="crowd">${crowd}</div></div>`;
+}
+
+// Vendor portrait: a little stall-keeper with awning hat, coloured by focus.
+export function portrait(rival, cls = '') {
+  const a = alleyOf(rival.focus);
+  const skin = ['#ffd9b3', '#f2b98a', '#e8a06a', '#c97e4f'][rival.power % 4];
+  const hair = ['#2c1a12', '#5a3a1e', '#888', '#1c1238'][rival.power % 4];
+  return `<svg viewBox="0 0 80 80" class="portrait ${cls}" aria-hidden="true">
+    <path d="M6 22 Q40 2 74 22 L70 30 Q40 16 10 30Z" fill="${a.color}"/>
+    <path d="M14 24 Q40 12 66 24" stroke="#fff6e8" stroke-width="5" fill="none"/>
+    <circle cx="40" cy="42" r="17" fill="${skin}"/>
+    <path d="M23 40 Q24 24 40 24 Q56 24 57 40 Q48 30 40 31 Q32 30 23 40Z" fill="${hair}"/>
+    <circle cx="34" cy="43" r="2.2" fill="#2c1408"/><circle cx="46" cy="43" r="2.2" fill="#2c1408"/>
+    <path d="M34 51 Q40 56 46 51" stroke="#a14a2e" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <circle cx="29" cy="49" r="3.4" fill="#ff9e9e" opacity=".65"/><circle cx="51" cy="49" r="3.4" fill="#ff9e9e" opacity=".65"/>
+    <path d="M18 80 Q22 62 40 62 Q58 62 62 80Z" fill="${a.deep}"/>
+    <path d="M32 64 L48 64 L45 80 L35 80Z" fill="#fff6e8"/>
+    <circle cx="40" cy="71" r="4" fill="${a.color}"/>
+  </svg>`;
 }

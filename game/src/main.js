@@ -1,13 +1,12 @@
-// main.js — Night Market Showdown 夜市三摊: screens, match flow, input.
 // You run a night-market stall. Three alleys score three different ways;
 // win two alleys to win the night. 60 cards, 12 stall rivals, 3 alleys.
-import { ALLEYS, CARDS, RIVALS, cardById } from './cards.js';
+import { ALLEYS, CARDS, RIVALS, NIGHTS, cardById } from './cards.js';
 import {
   ROUNDS, HAND_SIZE, ENERGY_PER_ROUND, TEA_BAND,
   playerDeck, rivalDeck, alleyScore, sweetness, alleyLeaders,
   matchResult, rivalIntent, rivalPlays, rollToss,
 } from './rules.js';
-import { alleyOf, esc, cardArt, handCard, cardBack, alleyPanel, streetBackdrop, bigValue } from './render.js';
+import { alleyOf, esc, cardArt, handCard, cardBack, alleyPanel, streetBackdrop, bigValue, portrait } from './render.js';
 import { sfx } from './sound.js';
 
 const app = document.getElementById('app');
@@ -60,10 +59,18 @@ function startMatch(rivalIndex) {
     intent: rivalIntent(rival, 1), log: [], phase: 'play',
     blockedAlley: null, sureHit: false, banner: '', result: null, selected: -1,
   };
+  // 12 rivals x 12 nights = 144 procedural duels: tonight's modifier is
+  // seeded by rival + duel count and boosts one alley for both stalls.
+  let duelCount = 0;
+  try { duelCount = Number(localStorage.getItem('nms-duels')) || 0; localStorage.setItem('nms-duels', String(duelCount + 1)); } catch { /* offline */ }
+  match.night = NIGHTS[(rivalIndex * 5 + duelCount) % NIGHTS.length];
+  match.bonus[match.night.alley].you += match.night.bonus;
+  match.bonus[match.night.alley].rival += match.night.bonus;
   draw(match, 'you', HAND_SIZE);
   draw(match, 'rival', HAND_SIZE);
-  log(match, `第 1 回合 · ${rival.zh}「${rival.line}」`, 'head');
-  log(match, `对手意图：主攻${alleyOf(match.intent.alley).zh}，预计人气 +${match.intent.expected}`, 'intent');
+  log(match, `ROUND 1 · ${rival.en}: "${rival.line}"`, 'head');
+  log(match, `${match.night.name} — ${match.night.desc}`, 'intent');
+  log(match, `Rival intent: attack ${alleyOf(match.intent.alley).en}, expected +${match.intent.expected}`, 'intent');
   state.match = match;
   state.rivalIndex = rivalIndex;
   state.screen = 'battle';
@@ -84,23 +91,23 @@ function scores(match) {
 
 function applyShout(match, card) {
   sfx.shout();
-  if (card.effect === 'draw') { draw(match, 'you', 2); log(match, `吆喝！你抽了 2 张牌`, 'you'); }
+  if (card.effect === 'draw') { draw(match, 'you', 2); log(match, `Loud Hawking! You draw 2 cards`, 'you'); }
   if (card.effect === 'samples') {
     for (const a of ALLEYS) match.bonus[a.id].you += 2;
-    log(match, `免费试吃：三条巷子各 +2 人气`, 'you');
+    log(match, `Free Samples: +2 popularity in every alley`, 'you');
   }
   if (card.effect === 'block') {
     match.blockedAlley = match.intent.alley;
-    log(match, `排队托儿堵住了${alleyOf(match.blockedAlley).zh}，对手本回合进不去！`, 'you');
+    log(match, `Queue Plants block ${alleyOf(match.blockedAlley).en} — rival locked out this round!`, 'you');
   }
-  if (card.effect === 'energy') { match.energy += 2; log(match, `限时折扣：+2 备货能量`, 'you'); }
+  if (card.effect === 'energy') { match.energy += 2; log(match, `Flash Discount: +2 prep energy`, 'you'); }
   if (card.effect === 'lantern') {
     const s = scores(match);
     const best = ALLEYS.map((a) => a.id).sort((x, y) => (s[y].you - s[y].rival) - (s[x].you - s[x].rival))[0];
     match.bonus[best].you += 5;
-    log(match, `灯笼秀点亮${alleyOf(best).zh}：+5 人气`, 'you');
+    log(match, `Lantern Show lights ${alleyOf(best).en}: +5 popularity`, 'you');
   }
-  if (card.effect === 'surehit') { match.sureHit = true; log(match, `套圈教学：下一次套圈必中`, 'you'); }
+  if (card.effect === 'surehit') { match.sureHit = true; log(match, `Toss Coaching: your next ring toss always lands`, 'you'); }
 }
 
 function playCard(index) {
@@ -109,7 +116,7 @@ function playCard(index) {
   const card = cardById(match.hand[index]);
   if (!card) return;
   if (card.cost > match.energy) {
-    log(match, `备货能量不够：${card.zh} 需要 ${card.cost}，你只剩 ${match.energy}`, 'warn');
+    log(match, `Not enough prep energy: ${card.en} costs ${card.cost}, you have ${match.energy}`, 'warn');
     render();
     return;
   }
@@ -122,7 +129,7 @@ function playCard(index) {
     match.board[card.alley].you.push({ card, pending: card.alley === 'ring', sure: match.sureHit && card.alley === 'ring' });
     if (card.alley === 'ring') match.sureHit = false;
     sfx.play();
-    log(match, `你把「${card.zh}」摆上${alleyOf(card.alley).zh}（${card.value}${card.alley === 'tea' ? ' 甜度' : ' 点'}）`, 'you');
+    log(match, `You play ${card.en} in ${alleyOf(card.alley).en} (${card.value}${card.alley === 'tea' ? ' sweetness' : ' pts'})`, 'you');
   }
   render();
 }
@@ -133,7 +140,7 @@ async function endTurn() {
   const match = state.match;
   if (!match || match.phase !== 'play') return;
   match.phase = 'rival';
-  match.banner = `${match.rival.zh} 出牌中…`;
+  match.banner = `${match.rival.en} is playing…`;
   render();
   await wait(650);
 
@@ -142,29 +149,29 @@ async function endTurn() {
   for (const card of plays) {
     match.rivalHand.splice(match.rivalHand.indexOf(card.id), 1);
     match.board[card.alley].rival.push({ card, pending: card.alley === 'ring' });
-    log(match, `${match.rival.zh} 在${alleyOf(card.alley).zh}摆上「${card.zh}」（${card.value}）`, 'rival');
+    log(match, `${match.rival.en} plays ${card.en} in ${alleyOf(card.alley).en} (${card.value})`, 'rival');
     sfx.deal();
     render();
     await wait(420);
   }
-  if (match.blockedAlley) log(match, `${alleyOf(match.blockedAlley).zh}被排队的人群堵住，对手绕道了`, 'you');
+  if (match.blockedAlley) log(match, `${alleyOf(match.blockedAlley).en} is jammed with a queue — rival detours`, 'you');
   match.blockedAlley = null;
 
   // Ring alley settles: every pending toss rolls against its hit rate.
   const pending = [
-    ...match.board.ring.you.filter((p) => p.pending).map((p) => ({ p, side: '你' })),
-    ...match.board.ring.rival.filter((p) => p.pending).map((p) => ({ p, side: match.rival.zh })),
+    ...match.board.ring.you.filter((p) => p.pending).map((p) => ({ p, side: 'You' })),
+    ...match.board.ring.rival.filter((p) => p.pending).map((p) => ({ p, side: match.rival.en })),
   ];
   if (pending.length) {
     match.phase = 'settling';
-    match.banner = '套圈巷结算中 — 掷骰定人气！';
+    match.banner = 'RING TOSS SETTLING — DICE DECIDE THE CROWD!';
     sfx.dice();
     render();
     await wait(800);
     for (const { p, side } of pending) {
       const { roll, hit } = rollToss(p.card, Math.random, p.sure);
       p.pending = false; p.roll = roll; p.hit = hit;
-      log(match, `套圈骰 ${roll} vs 命中率 ${p.card.hit}%：${side}「${p.card.zh}」${hit ? `套中！+${p.card.value} 人气` : '落空，只 +1 围观'}`, hit ? 'hit' : 'miss');
+      log(match, `Ring dice ${roll} vs ${p.card.hit}% hit rate: ${side} ${p.card.en} ${hit ? `LANDS! +${p.card.value} popularity` : 'misses, +1 onlooker'}`, hit ? 'hit' : 'miss');
       if (hit) sfx.hit(); else sfx.miss();
       render();
       await wait(520);
@@ -179,8 +186,8 @@ async function endTurn() {
   draw(match, 'rival', HAND_SIZE - match.rivalHand.length);
   match.intent = rivalIntent(match.rival, match.round);
   match.phase = 'play';
-  log(match, `第 ${match.round} 回合 · 备货能量回满`, 'head');
-  log(match, `对手意图：主攻${alleyOf(match.intent.alley).zh}，预计人气 +${match.intent.expected}`, 'intent');
+  log(match, `ROUND ${match.round} · prep energy refilled`, 'head');
+  log(match, `Rival intent: attack ${alleyOf(match.intent.alley).en}, expected +${match.intent.expected}`, 'intent');
   sfx.deal();
   render();
 }
@@ -213,20 +220,21 @@ function titleScreen() {
     `<span class="rival-chip ${i < state.progress ? 'cleared' : ''}">${i + 1}. ${r.zh}</span>`).join('');
   return `<main class="screen title-screen">
     <div class="title-sign">
-      <div class="title-kicker">三条街巷，今晚谁的摊子最旺？</div>
-      <h1>夜市三摊</h1>
+      <div class="title-kicker">THREE ALLEYS — WHOSE STALL BURNS BRIGHTEST?</div>
+      <h1>NIGHT MARKET</h1>
       <div class="title-en">NIGHT MARKET SHOWDOWN</div>
-      <div class="title-stats">60 cards · 12 stall rivals · 3 alleys</div>
-      <p class="title-story">你接手老街夜市的一个摊位，和对面摊主抢今晚的客流。
-        烧烤巷比点数、奶茶巷凑甜度、套圈巷掷骰定胜负——<b>赢下 2 条巷子，赢整局</b>。</p>
+      <div class="title-stats">60 CARDS · 12 RIVALS · 144 PROCEDURAL DUELS</div>
+      <p class="title-story">You inherit a stall in the old-street night market and fight the
+        vendor across the street for tonight's crowd. Grill scores raw points, Bubble Tea
+        must land the sweetness band, Ring Toss settles by dice — <b>win 2 alleys, win the night</b>.</p>
       <div class="title-buttons">
-        <button class="big-btn primary" data-action="map">开始战役 · 12 位摊主</button>
-        <button class="big-btn" data-action="quick">快速对决</button>
-        <button class="big-btn" data-action="collection">牌库图鉴 60</button>
+        <button class="big-btn primary" data-action="map">CAMPAIGN · 12 RIVALS</button>
+        <button class="big-btn" data-action="quick">QUICK DUEL</button>
+        <button class="big-btn" data-action="collection">COLLECTION · 60</button>
       </div>
       <div class="rule-row">${alleyCards}</div>
       <div class="rival-strip">${rivalStrip}</div>
-      <div class="keys-hint">鼠标点牌出牌 · 键盘 1–5 选牌 · 空格结束回合 · C 图鉴 · M 地图</div>
+      <div class="keys-hint">Click a card to play · Keys 1-5 play · Space ends turn · C collection · M map</div>
     </div>
   </main>`;
 }
@@ -241,46 +249,46 @@ function mapScreen() {
         data-action="fight" data-index="${i}" ${locked ? 'disabled' : ''} style="--alley:${a.color}">
       <span class="stall-awning"></span>
       <span class="stall-no">${i + 1}</span>
-      <span class="stall-name">${r.zh}</span>
+      ${portrait(r, 'stall-portrait')}<span class="stall-name">${r.en}</span>
       <span class="stall-shop">${r.stall}</span>
-      <span class="stall-focus">主攻 ${a.zh} · 实力 ${'●'.repeat(Math.ceil(r.power / 2))}</span>
-      <span class="stall-state">${cleared ? '★ 已拿下' : current ? '▶ 今晚对手' : '未解锁'}</span>
+      <span class="stall-focus">Focus ${a.zh} · Power ${'●'.repeat(Math.ceil(r.power / 2))}</span>
+      <span class="stall-state">${cleared ? '★ CLEARED' : current ? '▶ TONIGHT' : 'LOCKED'}</span>
     </button>`;
   }).join('');
   return `<main class="screen map-screen">
     <header class="screen-head">
-      <div><h2>夜市街道 · 战役地图</h2>
-      <div class="head-sub">NIGHT MARKET SHOWDOWN — 60 cards · 12 stall rivals · 3 alleys</div></div>
+      <div><h2>NIGHT MARKET STREET</h2>
+      <div class="head-sub">NIGHT MARKET SHOWDOWN — 60 CARDS · 12 RIVALS · 144 PROCEDURAL DUELS</div></div>
       <div class="head-actions">
-        <span class="progress-pill">已拿下 ${state.progress} / 12 摊</span>
-        <button class="small-btn" data-action="collection">图鉴 60</button>
-        <button class="small-btn" data-action="title">标题屏</button>
+        <span class="progress-pill">CLEARED ${state.progress} / 12 STALLS</span>
+        <button class="small-btn" data-action="collection">COLLECTION 60</button>
+        <button class="small-btn" data-action="title">TITLE</button>
       </div>
     </header>
     <div class="street">${nodes}</div>
-    <p class="map-note">从巷口小贩一路打到夜市之王。每位摊主都有主攻巷子——看他的意图标签，提前布防或抢另一条巷。</p>
+    <p class="map-note">Fight from the gate granny to the Night Market King. Every rival telegraphs an intent alley — defend it, or steal another.</p>
   </main>`;
 }
 
 function collectionScreen() {
-  const filters = [['all', '全部 60'], ['grill', '烧烤 18'], ['tea', '奶茶 18'], ['ring', '套圈 18'], ['shout', '招揽 6']];
+  const filters = [['all', 'ALL 60'], ['grill', 'GRILL 18'], ['tea', 'TEA 18'], ['ring', 'RING 18'], ['shout', 'SHOUT 6']];
   const shown = CARDS.filter((c) => state.collectionFilter === 'all' || c.alley === state.collectionFilter);
   const cells = shown.map((c) => {
     const a = alleyOf(c.alley);
     return `<div class="dex-card alley-${c.alley}" style="--alley:${a.color};--deep:${a.deep}" title="${esc(c.note)}">
       <span class="dex-top"><b>${c.cost}</b><span>${a.zh}</span><b>${bigValue(c)}</b></span>
       ${cardArt(c)}
-      <span class="dex-name">${esc(c.zh)}</span>
-      <span class="dex-en">${c.alley === 'ring' ? `命中 ${c.hit}%` : esc(c.en)}</span>
+      <span class="dex-name">${esc(c.en)}</span>
+      <span class="dex-en">${c.alley === 'ring' ? `HIT ${c.hit}%` : esc(alleyOf(c.alley).en)}</span>
     </div>`;
   }).join('');
   return `<main class="screen dex-screen">
     <header class="screen-head">
-      <div><h2>牌库图鉴 · 60 张</h2>
-      <div class="head-sub">烧烤 18 · 奶茶 18 · 套圈 18 · 通用招揽 6 — 整副牌就是你的牌库</div></div>
+      <div><h2>COLLECTION · 60 CARDS</h2>
+      <div class="head-sub">GRILL 18 · BUBBLE TEA 18 · RING TOSS 18 · SHOUT TRICKS 6 — the whole set is your deck</div></div>
       <div class="head-actions">
         ${filters.map(([id, label]) => `<button class="small-btn ${state.collectionFilter === id ? 'active' : ''}" data-action="filter" data-filter="${id}">${label}</button>`).join('')}
-        <button class="small-btn" data-action="back">返回</button>
+        <button class="small-btn" data-action="back">BACK</button>
       </div>
     </header>
     <div class="dex-grid">${cells}</div>
@@ -296,9 +304,9 @@ function battleScreen() {
   const intentAlley = alleyOf(match.intent.alley);
   const panels = ALLEYS.map((a) => {
     const extra = a.id === 'tea'
-      ? `<span class="tea-meter">甜度 你 ${sweetness(match.board.tea.you)} / 对手 ${sweetness(match.board.tea.rival)} · 区间 ${TEA_BAND[0]}–${TEA_BAND[1]}</span>`
+      ? `<span class="tea-meter">YOU ${sweetness(match.board.tea.you)} / RIVAL ${sweetness(match.board.tea.rival)} · ${TEA_BAND[0]}-${TEA_BAND[1]}</span>`
       : a.id === match.intent.alley
-        ? `<span class="intent-tag">对手意图 ▶ 主攻此巷 +${match.intent.expected}</span>` : '';
+        ? `<span class="intent-tag">INTENT ▶ ATTACK HERE +${match.intent.expected}</span>` : '';
     return alleyPanel(a.id, match.board[a.id], s[a.id], leaders[a.id], extra);
   }).join('');
   const hand = match.hand.map((id, i) => {
@@ -307,34 +315,38 @@ function battleScreen() {
   }).join('');
   const logHtml = match.log.map((l) => `<div class="log-line log-${l.kind}">${esc(l.text)}</div>`).join('');
   return `<main class="screen battle-screen">
+    <div class="showdown-banner"><span class="banner-title">NIGHT MARKET SHOWDOWN</span>
+      <span class="banner-badge">60 CARDS</span><span class="banner-badge">12 RIVALS</span>
+      <span class="banner-badge hot">144 PROCEDURAL DUELS</span>
+      <span class="banner-night">${esc(match.night.name)}: ${esc(match.night.desc)}</span></div>
     <header class="battle-head">
       <div class="versus">
-        <span class="you-name">你的摊位</span>
-        <span class="alley-tally" title="巷子胜负">巷子 ${wonAlleys} : ${lostAlleys}</span>
-        <span class="rival-name">${match.rival.zh} · ${match.rival.stall}</span>
+        <span class="you-name">YOUR STALL</span>
+        <span class="alley-tally" title="alleys won">ALLEYS ${wonAlleys} : ${lostAlleys}</span>
+        ${portrait(match.rival, 'versus-portrait')}<span class="rival-name">${match.rival.en} · ${match.rival.stall}</span>
       </div>
       <div class="battle-meta">
-        <span class="meta-pill">第 ${match.round} / ${ROUNDS} 回合</span>
-        <span class="meta-pill energy">备货能量 ${'●'.repeat(match.energy)}${'○'.repeat(Math.max(0, ENERGY_PER_ROUND - match.energy))} ${match.energy}</span>
-        <span class="meta-pill intent-pill" style="--alley:${intentAlley.color}">对手意图：主攻${intentAlley.zh} +${match.intent.expected}</span>
-        <span class="meta-pill">牌库 ${match.deck.length} · 60 cards</span>
-        <button class="small-btn" data-action="mute">${sfx.isMuted() ? '开声' : '静音'}</button>
-        <button class="small-btn" data-action="map">地图</button>
+        <span class="meta-pill">ROUND ${match.round} / ${ROUNDS}</span>
+        <span class="meta-pill energy">PREP ENERGY ${'●'.repeat(match.energy)}${'○'.repeat(Math.max(0, ENERGY_PER_ROUND - match.energy))} ${match.energy}</span>
+        <span class="meta-pill intent-pill" style="--alley:${intentAlley.color}">INTENT: ${intentAlley.zh} +${match.intent.expected}</span>
+        <span class="meta-pill">DECK ${match.deck.length} · 60 CARDS</span>
+        <button class="small-btn" data-action="mute">${sfx.isMuted() ? 'SOUND ON' : 'MUTE'}</button>
+        <button class="small-btn" data-action="map">MAP</button>
       </div>
     </header>
     <div class="rival-hand-row">
-      <span class="rival-hand-label">${match.rival.zh}的手牌</span>
+      <span class="rival-hand-label">${match.rival.en}'s hand</span>
       ${match.rivalHand.map(() => cardBack()).join('')}
-      <span class="rival-line">「${match.rival.line}」</span>
+      <span class="rival-line">"${match.rival.line}"</span>
       ${match.banner ? `<span class="banner">${esc(match.banner)}</span>` : ''}
     </div>
     <div class="alleys">${panels}</div>
     <div class="battle-bottom">
-      <div class="hand-row">${hand || '<span class="empty-hand">手牌打完了，结束回合补牌</span>'}</div>
+      <div class="hand-row">${hand || '<span class="empty-hand">Hand empty — end turn to draw</span>'}</div>
       <div class="side-col">
         <button class="big-btn primary end-turn" data-action="end-turn" ${match.phase !== 'play' ? 'disabled' : ''}>
-          ${match.round >= ROUNDS ? '结束回合 · 结算今晚' : '结束回合 ▶'}</button>
-        <div class="battle-log"><div class="log-title">战斗日志 · BATTLE LOG</div>${logHtml}</div>
+          ${match.round >= ROUNDS ? 'END TURN · SETTLE THE NIGHT' : 'END TURN ▶'}</button>
+        <div class="battle-log"><div class="log-title">BATTLE LOG</div>${logHtml}</div>
       </div>
     </div>
   </main>`;
@@ -349,25 +361,25 @@ function resultScreen() {
     return `<div class="report-row lead-${leader}" style="--alley:${a.color}">
       <span class="report-alley">${a.zh}<small>${a.en}</small></span>
       <span class="report-score"><b>${s[a.id].you}</b> : <b>${s[a.id].rival}</b></span>
-      <span class="report-verdict">${leader === 'you' ? '你的巷子 ★' : leader === 'rival' ? '对手的巷子' : '平分秋色'}</span>
-      <span class="report-cards">你 ${match.board[a.id].you.length} 张 · 对手 ${match.board[a.id].rival.length} 张</span>
+      <span class="report-verdict">${leader === 'you' ? 'YOUR ALLEY ★' : leader === 'rival' ? "RIVAL'S ALLEY" : 'DEAD HEAT'}</span>
+      <span class="report-cards">YOU ${match.board[a.id].you.length} cards · RIVAL ${match.board[a.id].rival.length} cards</span>
     </div>`;
   }).join('');
   const isKing = match.rivalIndex === RIVALS.length - 1;
   return `<main class="screen result-screen">
     <div class="result-card ${won ? 'won' : 'lost'}">
-      <div class="result-kicker">${won ? (isKing ? '今晚夜市之王' : '今晚的摊王') : '今晚客流被抢走了'}</div>
-      <h2>${won ? '胜利！三巷战报' : '惜败 · 三巷战报'}</h2>
-      <p class="result-sub">对 ${match.rival.zh}（${match.rival.stall}）— 巷子 ${match.result.won} : ${match.result.lost}，
-        ${won ? '赢下 2 条巷子，整条街都是你的灯火。' : '对手拿下 2 条巷子。看意图、守甜度区间、套圈留必中，再来一局。'}</p>
+      <div class="result-kicker">${won ? (isKing ? 'NIGHT MARKET KING' : 'STALL CHAMPION TONIGHT') : 'THE CROWD WENT ACROSS THE STREET'}</div>
+      <h2>${won ? 'VICTORY! THREE-ALLEY REPORT' : 'DEFEAT · THREE-ALLEY REPORT'}</h2>
+      <p class="result-sub">vs ${match.rival.en} (${match.rival.stall}) — alleys ${match.result.won} : ${match.result.lost}.
+        ${won ? 'Two alleys taken — the whole street glows for you.' : 'Rival took two alleys. Read the intent, guard the sweetness band, save your sure hit.'}</p>
       <div class="report">${rows}</div>
       <div class="title-buttons">
-        ${won && !isKing ? `<button class="big-btn primary" data-action="next-rival">下一位摊主 ▶ ${RIVALS[match.rivalIndex + 1].zh}</button>` : ''}
-        <button class="big-btn ${won && !isKing ? '' : 'primary'}" data-action="rematch">再战一局</button>
-        <button class="big-btn" data-action="map">战役地图</button>
-        <button class="big-btn" data-action="collection">图鉴 60</button>
+        ${won && !isKing ? `<button class="big-btn primary" data-action="next-rival">NEXT RIVAL ▶ ${RIVALS[match.rivalIndex + 1].en}</button>` : ''}
+        <button class="big-btn ${won && !isKing ? '' : 'primary'}" data-action="rematch">REMATCH</button>
+        <button class="big-btn" data-action="map">CAMPAIGN MAP</button>
+        <button class="big-btn" data-action="collection">COLLECTION 60</button>
       </div>
-      <div class="keys-hint">60 cards · 12 stall rivals · 3 alleys — 已拿下 ${state.progress} / 12 摊</div>
+      <div class="keys-hint">60 CARDS · 12 RIVALS · 144 PROCEDURAL DUELS — CLEARED ${state.progress} / 12 STALLS</div>
     </div>
   </main>`;
 }
@@ -414,8 +426,7 @@ function placed(id, opts = {}) {
 }
 
 function shotBattleClimax() {
-  startMatch(4); // 炭火老陈
-  const m = state.match;
+  startMatch(4);   const m = state.match;
   m.round = 4;
   m.energy = 2;
   m.board.grill.you = [placed('grill-9'), placed('grill-13'), placed('grill-6')];
@@ -428,21 +439,20 @@ function shotBattleClimax() {
   m.rivalHand = ['grill-15', 'tea-10', 'ring-8', 'grill-3', 'tea-2'];
   m.intent = { alley: 'grill', expected: 9, round: 4 };
   m.phase = 'settling';
-  m.banner = '套圈巷结算中 — 骰子在空中！';
+  m.banner = 'RING TOSS SETTLING — DICE IN THE AIR!';
   m.log = [
-    { text: '套圈骰转动中：「套中灯笼」命中率 55%，套中 +11 人气', kind: 'hit' },
-    { text: '对手意图：主攻烧烤巷，预计人气 +9', kind: 'intent' },
-    { text: '你把「桂花酒酿」摆上奶茶巷，甜度凑进 12–16 区间！', kind: 'you' },
-    { text: '炭火老陈 在烧烤巷摆上「烤扇贝」（9）', kind: 'rival' },
-    { text: '套圈骰 42 vs 命中率 73%：你「套中陶瓷猫」套中！+7 人气', kind: 'hit' },
-    { text: '第 4 回合 · 赢下 2 条巷子赢整局', kind: 'head' },
+    { text: 'Ring dice spinning: Lantern Prize 55% hit rate, lands for +11', kind: 'hit' },
+    { text: 'Rival intent: attack GRILL ALLEY, expected +9', kind: 'intent' },
+    { text: 'You play Osmanthus Rice Wine — sweetness lands in the 12-16 band!', kind: 'you' },
+    { text: 'Charcoal Chen plays Scallop Shells in GRILL ALLEY (9)', kind: 'rival' },
+    { text: 'Ring dice 42 vs 73%: your Ceramic Cat LANDS! +7 popularity', kind: 'hit' },
+    { text: 'ROUND 4 · Win 2 alleys, win the night', kind: 'head' },
   ];
   render();
 }
 
 function shotVictory() {
-  startMatch(11); // 夜市之王
-  const m = state.match;
+  startMatch(11);   const m = state.match;
   m.round = ROUNDS;
   m.board.grill.you = [placed('grill-18'), placed('grill-12'), placed('grill-8')];
   m.board.grill.rival = [placed('grill-14'), placed('grill-10')];

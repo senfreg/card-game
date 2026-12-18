@@ -1,48 +1,43 @@
-// cards.js — the 60-card collection and the 12 stall rivals.
 // Three alleys, three ways to score:
-//   grill  烧烤巷 — raw points, biggest fire wins the crowd
-//   tea    奶茶巷 — sweetness must land inside the target band
-//   ring   套圈巷 — hit-rate cards, settled with a dice roll each round
-//   shout  通用招揽 — six one-off tricks that bend a round
 
 export const ALLEYS = [
-  { id: 'grill', zh: '烧烤巷', en: 'GRILL ALLEY', rule: '比点数 · raw points', color: '#ff7a3c', deep: '#7a2b12' },
-  { id: 'tea', zh: '奶茶巷', en: 'BUBBLE TEA LANE', rule: '甜度 12–16 命中区间', color: '#ffb3d1', deep: '#7a2b4d' },
-  { id: 'ring', zh: '套圈巷', en: 'RING TOSS ROW', rule: '命中率掷骰 · dice swing', color: '#ffd94d', deep: '#7a5a12' },
+  { id: 'grill', zh: 'GRILL', en: 'GRILL ALLEY', rule: 'Raw points win', color: '#ff7a3c', deep: '#7a2b12' },
+  { id: 'tea', zh: 'BUBBLE TEA', en: 'BUBBLE TEA LANE', rule: 'Sweetness 12-16 band', color: '#ffb3d1', deep: '#7a2b4d' },
+  { id: 'ring', zh: 'RING TOSS', en: 'RING TOSS ROW', rule: 'Hit-rate dice swing', color: '#ffd94d', deep: '#7a5a12' },
 ];
 
 const grillNames = [
-  ['炭火羊肉串', 'Charcoal Lamb Skewers'], ['孜然牛肉串', 'Cumin Beef Skewers'],
-  ['烤鸡翅', 'Glazed Chicken Wings'], ['蒜蓉生蚝', 'Garlic Oysters'],
-  ['烤茄子', 'Smoky Eggplant'], ['玉米棒子', 'Butter Corn Cob'],
-  ['烤鱿鱼须', 'Squid Tentacle Grill'], ['五花肉卷', 'Pork Belly Rolls'],
-  ['烤年糕', 'Crispy Rice Cakes'], ['金针菇培根', 'Enoki Bacon Wraps'],
-  ['烤扇贝', 'Scallop Shells'], ['鸡心串', 'Chicken Heart Skewers'],
-  ['烤韭菜', 'Charred Chives'], ['牛板筋', 'Beef Tendon Skewers'],
-  ['烤土豆片', 'Crispy Potato Slices'], ['蜜汁排骨', 'Honey Ribs'],
-  ['烤大虾', 'King Prawn Grill'], ['镇摊烤全羊', 'Whole Lamb Feast'],
+  ['Charcoal Lamb Skewers', 'Charcoal Lamb Skewers'], ['Cumin Beef Skewers', 'Cumin Beef Skewers'],
+  ['Glazed Chicken Wings', 'Glazed Chicken Wings'], ['Garlic Oysters', 'Garlic Oysters'],
+  ['Smoky Eggplant', 'Smoky Eggplant'], ['Butter Corn Cob', 'Butter Corn Cob'],
+  ['Squid Tentacle Grill', 'Squid Tentacle Grill'], ['Pork Belly Rolls', 'Pork Belly Rolls'],
+  ['Crispy Rice Cakes', 'Crispy Rice Cakes'], ['Enoki Bacon Wraps', 'Enoki Bacon Wraps'],
+  ['Scallop Shells', 'Scallop Shells'], ['Chicken Heart Skewers', 'Chicken Heart Skewers'],
+  ['Charred Chives', 'Charred Chives'], ['Beef Tendon Skewers', 'Beef Tendon Skewers'],
+  ['Crispy Potato Slices', 'Crispy Potato Slices'], ['Honey Ribs', 'Honey Ribs'],
+  ['King Prawn Grill', 'King Prawn Grill'], ['Whole Lamb Feast', 'Whole Lamb Feast'],
 ];
 const teaNames = [
-  ['珍珠奶茶', 'Pearl Milk Tea'], ['杨枝甘露', 'Mango Pomelo Sago'],
-  ['芋泥波波', 'Taro Boba'], ['柠檬茶', 'Iced Lemon Tea'],
-  ['草莓鲜奶', 'Strawberry Milk'], ['抹茶拿铁', 'Matcha Latte'],
-  ['黑糖珍珠', 'Brown Sugar Boba'], ['椰椰芒芒', 'Coconut Mango'],
-  ['葡萄冻冻', 'Grape Jelly Tea'], ['西瓜冰沙', 'Watermelon Slush'],
-  ['桂花酒酿', 'Osmanthus Rice Wine'], ['芝士奶盖', 'Cheese Foam Tea'],
-  ['百香果双响炮', 'Passionfruit Duo'], ['红豆布丁', 'Red Bean Pudding'],
-  ['乌龙奶茶', 'Oolong Milk Tea'], ['荔枝玫瑰', 'Lychee Rose'],
-  ['咸蛋黄奶茶', 'Salted Yolk Tea'], ['镇店三层塔', 'Triple Tower Tea'],
+  ['Pearl Milk Tea', 'Pearl Milk Tea'], ['Mango Pomelo Sago', 'Mango Pomelo Sago'],
+  ['Taro Boba', 'Taro Boba'], ['Iced Lemon Tea', 'Iced Lemon Tea'],
+  ['Strawberry Milk', 'Strawberry Milk'], ['Matcha Latte', 'Matcha Latte'],
+  ['Brown Sugar Boba', 'Brown Sugar Boba'], ['Coconut Mango', 'Coconut Mango'],
+  ['Grape Jelly Tea', 'Grape Jelly Tea'], ['Watermelon Slush', 'Watermelon Slush'],
+  ['Osmanthus Rice Wine', 'Osmanthus Rice Wine'], ['Cheese Foam Tea', 'Cheese Foam Tea'],
+  ['Passionfruit Duo', 'Passionfruit Duo'], ['Red Bean Pudding', 'Red Bean Pudding'],
+  ['Oolong Milk Tea', 'Oolong Milk Tea'], ['Lychee Rose', 'Lychee Rose'],
+  ['Salted Yolk Tea', 'Salted Yolk Tea'], ['Triple Tower Tea', 'Triple Tower Tea'],
 ];
 const ringNames = [
-  ['套中玩偶熊', 'Plush Bear Toss'], ['套中可乐', 'Soda Bottle Ring'],
-  ['套中金鱼缸', 'Goldfish Bowl'], ['套中遥控车', 'RC Car Prize'],
-  ['套中大西瓜', 'Watermelon Ring'], ['套中陶瓷猫', 'Ceramic Cat'],
-  ['套中风车', 'Pinwheel Prize'], ['套中存钱罐', 'Piggy Bank Toss'],
-  ['套中水晶球', 'Crystal Ball'], ['套中竹蜻蜓', 'Bamboo Copter'],
-  ['套中糖画', 'Sugar Painting'], ['套中灯笼', 'Lantern Prize'],
-  ['套中八音盒', 'Music Box'], ['套中望远镜', 'Telescope Toss'],
-  ['套中滑板', 'Skateboard Ring'], ['套中无人机', 'Drone Prize'],
-  ['套中金元宝', 'Gold Ingot'], ['镇摊夜明珠', 'Night Pearl'],
+  ['Plush Bear Toss', 'Plush Bear Toss'], ['Soda Bottle Ring', 'Soda Bottle Ring'],
+  ['Goldfish Bowl', 'Goldfish Bowl'], ['RC Car Prize', 'RC Car Prize'],
+  ['Watermelon Ring', 'Watermelon Ring'], ['Ceramic Cat', 'Ceramic Cat'],
+  ['Pinwheel Prize', 'Pinwheel Prize'], ['Piggy Bank Toss', 'Piggy Bank Toss'],
+  ['Crystal Ball', 'Crystal Ball'], ['Bamboo Copter', 'Bamboo Copter'],
+  ['Sugar Painting', 'Sugar Painting'], ['Lantern Prize', 'Lantern Prize'],
+  ['Music Box', 'Music Box'], ['Telescope Toss', 'Telescope Toss'],
+  ['Skateboard Ring', 'Skateboard Ring'], ['Drone Prize', 'Drone Prize'],
+  ['Gold Ingot', 'Gold Ingot'], ['Night Pearl', 'Night Pearl'],
 ];
 
 // value = popularity points (grill) / sweetness (tea) / prize points (ring)
@@ -55,41 +50,58 @@ export const CARDS = [
   ...alleyCards('grill', grillNames, (i) => ({
     cost: i < 6 ? 1 : i < 13 ? 2 : 3,
     value: 3 + Math.round(i * 0.55),
-    note: i === 17 ? '镇摊之作，整条巷子都亮了' : '炭火正旺，人气直涨',
+    note: i === 17 ? 'Signature dish — the whole alley lights up' : 'Charcoal roaring, crowd surging',
   })),
   ...alleyCards('tea', teaNames, (i) => ({
     cost: i < 6 ? 1 : i < 13 ? 2 : 3,
     value: 2 + (i % 6),
-    note: '甜度凑进 12–16 区间有加成',
+    note: 'Land sweetness in the 12-16 band for +7',
   })),
   ...alleyCards('ring', ringNames, (i) => ({
     cost: i < 6 ? 1 : i < 13 ? 2 : 3,
     value: 4 + Math.round(i * 0.6),
     hit: Math.max(35, 88 - i * 3),
-    note: '回合末掷骰，套中才算人气',
+    note: 'Dice at round end — land it for full points',
   })),
-  { id: 'shout-1', alley: 'shout', zh: '大声吆喝', en: 'Loud Hawking', cost: 1, value: 0, effect: 'draw', note: '抽 2 张牌 · draw 2' },
-  { id: 'shout-2', alley: 'shout', zh: '免费试吃', en: 'Free Samples', cost: 1, value: 0, effect: 'samples', note: '三条巷子各 +2 人气' },
-  { id: 'shout-3', alley: 'shout', zh: '排队托儿', en: 'Queue Plants', cost: 2, value: 0, effect: 'block', note: '封住对手本回合主攻巷' },
-  { id: 'shout-4', alley: 'shout', zh: '限时折扣', en: 'Flash Discount', cost: 0, value: 0, effect: 'energy', note: '+2 备货能量 · +2 energy' },
-  { id: 'shout-5', alley: 'shout', zh: '灯笼秀', en: 'Lantern Show', cost: 2, value: 0, effect: 'lantern', note: '你领先的巷子 +5 人气' },
-  { id: 'shout-6', alley: 'shout', zh: '套圈教学', en: 'Toss Coaching', cost: 1, value: 0, effect: 'surehit', note: '下一次套圈必中' },
+  { id: 'shout-1', alley: 'shout', zh: 'Loud Hawking', en: 'Loud Hawking', cost: 1, value: 0, effect: 'draw', note: 'Draw 2 cards' },
+  { id: 'shout-2', alley: 'shout', zh: 'Free Samples', en: 'Free Samples', cost: 1, value: 0, effect: 'samples', note: '+2 popularity in every alley' },
+  { id: 'shout-3', alley: 'shout', zh: 'Queue Plants', en: 'Queue Plants', cost: 2, value: 0, effect: 'block', note: 'Block the rival intent alley this round' },
+  { id: 'shout-4', alley: 'shout', zh: 'Flash Discount', en: 'Flash Discount', cost: 0, value: 0, effect: 'energy', note: '+2 prep energy' },
+  { id: 'shout-5', alley: 'shout', zh: 'Lantern Show', en: 'Lantern Show', cost: 2, value: 0, effect: 'lantern', note: '+5 in your leading alley' },
+  { id: 'shout-6', alley: 'shout', zh: 'Toss Coaching', en: 'Toss Coaching', cost: 1, value: 0, effect: 'surehit', note: 'Your next ring toss always lands' },
 ];
 
 export const cardById = (id) => CARDS.find((c) => c.id === id);
 
 // 12 stall rivals, alley-mouth vendor to Night Market King.
 export const RIVALS = [
-  { zh: '巷口阿婆', en: 'Granny at the Gate', stall: '茶叶蛋小摊', focus: 'tea', power: 1, line: '先过阿婆这一关。' },
-  { zh: '串串小哥', en: 'Skewer Kid', stall: '一把抓串串', focus: 'grill', power: 1, line: '我的串，比你的快！' },
-  { zh: '套圈老王', en: 'Old Wang Rings', stall: '老王套圈', focus: 'ring', power: 2, line: '圈无虚发，懂吗？' },
-  { zh: '奶茶西施', en: 'Bubble Tea Beauty', stall: '西施奶茶铺', focus: 'tea', power: 2, line: '甜度，我说了算。' },
-  { zh: '炭火老陈', en: 'Charcoal Chen', stall: '老陈烧烤', focus: 'grill', power: 3, line: '火候是二十年练的。' },
-  { zh: '糖画师傅', en: 'Sugar Painter', stall: '非遗糖画', focus: 'ring', power: 3, line: '一笔成画，一圈入魂。' },
-  { zh: '夜市包租婆', en: 'Market Landlady', stall: '整条街的房东', focus: 'tea', power: 4, line: '租金翻倍，人气也翻倍。' },
-  { zh: '烤串双子星', en: 'Grill Twins', stall: '双子烧烤城', focus: 'grill', power: 4, line: '我们两个人，你一个摊。' },
-  { zh: '圈王小霸王', en: 'Ring Tyrant', stall: '霸王套圈场', focus: 'ring', power: 5, line: '奖品墙上没有我套不中的。' },
-  { zh: '珍珠女王', en: 'Pearl Queen', stall: '女王的茶', focus: 'tea', power: 5, line: '排队两小时，只为一杯。' },
-  { zh: '火焰山主厨', en: 'Flame Mountain Chef', stall: '火焰山大排档', focus: 'grill', power: 6, line: '整条巷子的烟都是我的招牌。' },
-  { zh: '夜市之王', en: 'Night Market King', stall: '王座大排档', focus: 'ring', power: 7, line: '三条街巷，今晚谁的摊子最旺？' },
+  { zh: 'Granny at the Gate', en: 'Granny at the Gate', stall: 'Tea-Egg Stand', focus: 'tea', power: 1, line: 'Get past Granny first.' },
+  { zh: 'Skewer Kid', en: 'Skewer Kid', stall: 'Grab-a-Bunch Skewers', focus: 'grill', power: 1, line: 'My skewers are faster!' },
+  { zh: 'Old Wang Rings', en: 'Old Wang Rings', stall: 'Wang Ring Toss', focus: 'ring', power: 2, line: 'I never miss a ring.' },
+  { zh: 'Bubble Tea Beauty', en: 'Bubble Tea Beauty', stall: 'Beauty Tea Shop', focus: 'tea', power: 2, line: 'Sweetness answers to me.' },
+  { zh: 'Charcoal Chen', en: 'Charcoal Chen', stall: 'Chen Grill', focus: 'grill', power: 3, line: 'Twenty years over this fire.' },
+  { zh: 'Sugar Painter', en: 'Sugar Painter', stall: 'Sugar Painting Art', focus: 'ring', power: 3, line: 'One stroke, one ring, one soul.' },
+  { zh: 'Market Landlady', en: 'Market Landlady', stall: 'Landlord of the Street', focus: 'tea', power: 4, line: 'Rent doubled — so did my crowd.' },
+  { zh: 'Grill Twins', en: 'Grill Twins', stall: 'Twins Grill City', focus: 'grill', power: 4, line: 'Two of us, one of you.' },
+  { zh: 'Ring Tyrant', en: 'Ring Tyrant', stall: 'Tyrant Ring Arena', focus: 'ring', power: 5, line: 'Nothing on that prize wall escapes me.' },
+  { zh: 'Pearl Queen', en: 'Pearl Queen', stall: 'Queen Tea', focus: 'tea', power: 5, line: 'Two-hour queue, one perfect cup.' },
+  { zh: 'Flame Mountain Chef', en: 'Flame Mountain Chef', stall: 'Flame Mountain Diner', focus: 'grill', power: 6, line: 'That smoke over the alley? My signboard.' },
+  { zh: 'Night Market King', en: 'Night Market King', stall: 'Throne Diner', focus: 'ring', power: 7, line: 'Three alleys — whose stall burns brightest tonight?' },
+];
+
+// 12 night modifiers x 12 rivals = 144 procedural duels. Each night boosts
+// one alley for BOTH stalls from the opening bell, reshaping every rematch.
+export const NIGHTS = [
+  { name: 'Rainy Night', alley: 'tea', bonus: 3, desc: 'Rain drives crowds to hot tea: Bubble Tea +3 both stalls' },
+  { name: 'Festival Night', alley: 'grill', bonus: 3, desc: 'Festival crowds hunt skewers: Grill +3 both stalls' },
+  { name: 'Prize Fair', alley: 'ring', bonus: 3, desc: 'Prize fair fever: Ring Toss +3 both stalls' },
+  { name: 'Lantern Parade', alley: 'tea', bonus: 4, desc: 'Lantern parade thirst: Bubble Tea +4 both stalls' },
+  { name: 'Charcoal Wind', alley: 'grill', bonus: 4, desc: 'Wind fans every grill: Grill +4 both stalls' },
+  { name: 'Carnival Row', alley: 'ring', bonus: 4, desc: 'Carnival row opens: Ring Toss +4 both stalls' },
+  { name: 'Midnight Rush', alley: 'grill', bonus: 2, desc: 'Midnight rush: Grill +2 both stalls' },
+  { name: 'Pearl Harvest', alley: 'tea', bonus: 2, desc: 'Fresh pearls arrive: Bubble Tea +2 both stalls' },
+  { name: 'Golden Rings', alley: 'ring', bonus: 2, desc: 'Golden rings tonight: Ring Toss +2 both stalls' },
+  { name: 'Smoke Signal', alley: 'grill', bonus: 5, desc: 'Smoke over the street: Grill +5 both stalls' },
+  { name: 'Sugar Moon', alley: 'tea', bonus: 5, desc: 'Sugar moon rising: Bubble Tea +5 both stalls' },
+  { name: 'Jackpot Bell', alley: 'ring', bonus: 5, desc: 'Jackpot bell rings: Ring Toss +5 both stalls' },
 ];
