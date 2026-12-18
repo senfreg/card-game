@@ -1,9 +1,9 @@
-# 夜市三摊 Night Market Showdown — 60 cards · 12 stall rivals · 3 alleys
+# Night Market Showdown — 60 Cards · 12 Rivals · 144 Procedural Duels
 
 A complete, original card game that runs offline in a desktop browser from
 plain static files. You take over a stall in the old-street night market and
-fight the stallholder across the street for tonight's crowd. 三条街巷，今晚
-谁的摊子最旺？
+fight the stallholder across the street for tonight's crowd. Three alleys —
+whose stall burns brightest tonight?
 
 ## Bounty
 
@@ -18,10 +18,10 @@ This game is an entry for the make.fun bounty
 
 Three alleys score three different ways; **win two alleys to win the night**:
 
-- **烧烤巷 Grill Alley** — raw points. Biggest fire takes the crowd.
-- **奶茶巷 Bubble Tea Lane** — sweetness must land inside the **12–16 band**
+- **Grill Alley** — raw points. Biggest fire takes the crowd.
+- **Bubble Tea Lane** — sweetness must land inside the **12–16 band**
   for a +7 bonus; overshoot and the overflow spills popularity away.
-- **套圈巷 Ring Toss Row** — every card carries a hit rate. At the end of
+- **Ring Toss Row** — every card carries a hit rate. At the end of
   each round the dice roll: a landed toss pays full prize points, a miss
   still draws 1 onlooker.
 
@@ -30,7 +30,10 @@ Three alleys score three different ways; **win two alleys to win the night**:
   flash discount energy, lantern show, toss coaching for a sure hit).
 - **12 stall rivals**: from Granny at the Gate to the Night Market King,
   each with a signature stall, a focus alley and a telegraphed intent
-  (主攻巷子 + expected popularity) you can read and counter.
+  (intent alley + expected popularity) you can read and counter.
+- **144 procedural duels**: 12 rivals x 12 night modifiers (Rainy Night,
+  Festival Night, Jackpot Bell...) — each night boosts one alley for both
+  stalls from the opening bell, so every rematch reshapes.
 - 5 rounds a night, 3 prep-energy a round, hand of 5. Both popularity bars
   crash into each other in the middle of every alley; the leading alley
   lights its lantern. A labelled battle log records every play and dice roll.
